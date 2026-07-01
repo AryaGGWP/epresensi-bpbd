@@ -25,22 +25,21 @@ class LoginController extends Controller
         // Cek apakah checkbox 'remember' dicentang
         $remember = $request->has('remember');
 
-        // 1. Coba Login sebagai Admin
-        $admin = Admin::where('username', $request->identifier)->first();
-        if ($admin && Hash::check($request->password, $admin->password)) {
-            // Lempar variabel $remember ke fungsi login
-            Auth::guard('admin')->login($admin, $remember);
+        // 1. Coba Login sebagai Admin (Otomatis ngecek ke tabel admins)
+        if (Auth::guard('admin')->attempt([
+            'username' => $request->identifier, 'password' 
+            => $request->password], $remember)) {
             return redirect()->route('admin.dashboard');
         }
 
-        // 2. Coba Login sebagai Pegawai
-        $pegawai = Pegawai::where('nik', $request->identifier)->first();
-        if ($pegawai && Hash::check($request->password, $pegawai->password)) {
-            // Lempar variabel $remember ke fungsi login
-            Auth::guard('pegawai')->login($pegawai, $remember);
+        // 2. Coba Login sebagai Pegawai (Otomatis ngecek ke tabel pegawais)
+        if (Auth::guard('pegawai')->attempt([
+            'nik' => $request->identifier, 'password' 
+            => $request->password], $remember)) {
             return redirect()->route('pegawai.dashboard');
         }
 
+        // Kalau dua-duanya gagal, tendang pake error merah
         return back()->withErrors(['identifier' => 'Identitas atau password salah.']);
     }
 

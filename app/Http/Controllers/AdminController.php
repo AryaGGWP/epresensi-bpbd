@@ -30,7 +30,6 @@ class AdminController extends Controller
         $recentPresences = Presence::with('pegawai') 
             ->whereDate('waktu_absen', today())
             ->orderBy('waktu_absen', 'desc')
-            ->take(5)
             ->get();
 
         // 5. Ambil 3 Pengumuman Aktif Terbaru
@@ -41,8 +40,20 @@ class AdminController extends Controller
         return view('admin.dashboard', compact('totalPegawai', 'hadirHariIni', 'absenCuti', 'recentPresences', 'announcements'));
     }
 
-    public function index() {
-        $pegawais = Pegawai::all(); 
+    public function index(\Illuminate\Http\Request $request)
+    {
+        // Siapin pondasi query
+        $query = \App\Models\Pegawai::query();
+
+        // Kalau Admin ngetik sesuatu di kolom Search
+        if ($request->has('search') && $request->search != '') {
+            $query->where('nama', 'like', '%' . $request->search . '%')
+                  ->orWhere('nik', 'like', '%' . $request->search . '%');
+        }
+
+        // Ambil data, paginasi per 10 orang, dan SIMPAN KATA KUNCI SEARCH-NYA (withQueryString)
+        $pegawais = $query->latest()->paginate(10)->withQueryString();
+
         return view('admin.pegawai', compact('pegawais'));
     }
 

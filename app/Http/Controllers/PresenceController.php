@@ -152,7 +152,7 @@ class PresenceController extends Controller
                 'foto_masuk' => $fotoMasuk,
                 'foto_pulang' => $fotoPulang, // Kirim foto pulang
                 'ip_address' => $presence->ip_address ?? 'Gagal Mendeteksi IP',
-                'device_info' => $presence->device_info ?? 'Gagal Mendeteksi Perangkat'
+                'device_info' => $presence->user_agent ?? 'Gagal Mendeteksi Perangkat' // <-- Ganti $presence->device_info jadi $presence->user_agent
             ]
         ]);
     }

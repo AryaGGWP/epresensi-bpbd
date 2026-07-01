@@ -13,10 +13,26 @@
         </a>
     </div>
 
-    <div class="bg-white rounded-3xl border border-transparent shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300">
-        <div class="overflow-x-auto">
-            <table class="w-full text-left text-sm whitespace-nowrap">
-                <thead class="bg-slate-50/80 text-slate-500 border-b border-slate-100">
+    <div class="bg-white rounded-3xl border border-transparent shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+        
+        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+            <form action="{{ url('/admin/pegawai') }}" method="GET" class="w-full md:w-1/3 relative">
+                <svg class="w-5 h-5 absolute left-3.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau NIK pegawai..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors text-sm font-medium text-slate-700 bg-white shadow-sm">
+                @if(request('search'))
+                    <a href="{{ url('/admin/pegawai') }}" class="absolute right-3 top-2.5 text-slate-400 hover:text-red-500">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </a>
+                @endif
+            </form>
+            <div class="hidden md:block text-xs font-bold text-slate-400">
+                Total: {{ $pegawais->total() }} Pegawai
+            </div>
+        </div>
+
+        <div class="overflow-x-auto overflow-y-auto max-h-[55vh]">
+            <table class="w-full text-left text-sm whitespace-nowrap relative">
+                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0 z-20 shadow-sm">
                     <tr>
                         <th class="p-4 px-6 font-bold uppercase tracking-wider text-xs">Nama Lengkap</th>
                         <th class="p-4 px-6 font-bold uppercase tracking-wider text-xs">NIK</th>
@@ -59,8 +75,11 @@
                     <tr>
                         <td colspan="4" class="p-10 text-center text-slate-400">
                             <div class="flex flex-col items-center justify-center">
-                                <svg class="w-12 h-12 mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
-                                <p class="font-medium">Belum ada data pegawai terdaftar.</p>
+                                <svg class="w-12 h-12 mb-3 opacity-30" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                                <p class="font-medium text-slate-500">Pegawai tidak ditemukan.</p>
+                                @if(request('search'))
+                                    <a href="{{ url('/admin/pegawai') }}" class="mt-3 text-blue-500 hover:underline text-sm font-bold">Reset Pencarian</a>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -68,6 +87,12 @@
                 </tbody>
             </table>
         </div>
+
+        @if($pegawais->hasPages())
+        <div class="px-6 py-4 border-t border-slate-100 bg-white">
+            {{ $pegawais->links('pagination::tailwind') }}
+        </div>
+        @endif
     </div>
 
     <script>

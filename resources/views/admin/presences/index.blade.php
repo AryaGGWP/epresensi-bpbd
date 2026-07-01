@@ -345,40 +345,75 @@
     let marker = null;
 
     function lihatDetail(id) {
+        // Munculin loading SweetAlert
         Swal.fire({ title: 'Memuat data...', allowOutsideClick: false, customClass: { popup: 'rounded-2xl' }, didOpen: () => Swal.showLoading() });
 
         fetch(`/presences/${id}/detail`)
             .then(res => res.json())
             .then(response => {
                 Swal.close();
+                
                 if(response.success) {
                     const data = response.data;
                     
-                    document.getElementById('mdl-nama').innerText = `${data.nama} (NIK: ${data.nik}) - ${data.shift}`;
-
-                    // Data Masuk
-                    document.getElementById('mdl-foto-masuk').src = data.foto_masuk;
-                    document.getElementById('mdl-waktu-masuk').innerText = data.waktu_absen ? data.waktu_absen : 'Belum Absen Masuk';
-                    document.getElementById('mdl-status-masuk').innerText = data.status_masuk;
-
-                    // Data Pulang
-                    document.getElementById('mdl-foto-pulang').src = data.foto_pulang;
-                    document.getElementById('mdl-waktu-pulang').innerText = data.jam_pulang ? data.jam_pulang : 'Belum Absen Pulang';
-                    document.getElementById('mdl-status-pulang').innerText = data.status_pulang;
-
-                    // Warna badge status pulang
-                    document.getElementById('mdl-status-pulang').className = data.status_pulang === 'Pulang Cepat' 
-                        ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-600' 
-                        : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-600';
-
-                    // Status global di meta data
-                    document.getElementById('mdl-ip').innerText = data.ip_address;
-                    document.getElementById('mdl-device').innerText = data.device_info;
+                    // Buat ngintip data dari server di tab Console
+                    console.log("Data dari Server:", data); 
                     
-                    const lat = parseFloat(data.lat) || 0; 
-                    const lng = parseFloat(data.lng) || 0;
+                    // --- SET NAMA & SHIFT ---
+                    document.getElementById('mdl-nama').innerText = `${data.nama} (NIK: ${data.nik}) - ${data.shift}`;
+                    
+                    // --- 1. TAMPILIN FOTO MASUK ---
+                    let rawMasuk = data.image_path || data.foto_masuk || '';
+                    if (rawMasuk && rawMasuk !== '-' && (rawMasuk.includes('.png') || rawMasuk.includes('.jpg') || rawMasuk.includes('.jpeg')) && !rawMasuk.includes('ui-avatars')) {
+                        let namaFileMasuk = rawMasuk.split('/').pop();
+                        document.getElementById('mdl-foto-masuk').src = '/presensi_pegawai/' + namaFileMasuk;
+                    } else {
+                        document.getElementById('mdl-foto-masuk').src = 'https://ui-avatars.com/api/?name=NP&background=f1f5f9&color=94a3b8&size=512&font-size=0.4&bold=true';
+                    }
+
+                    // Teks Waktu & Status Masuk
+                    document.getElementById('mdl-waktu-masuk').innerText = data.waktu_absen ? data.waktu_absen : 'Belum Absen Masuk';
+                    let statusMasuk = data.status_masuk || 'Belum Absen';
+                    document.getElementById('mdl-status-masuk').innerText = statusMasuk;
+
+                    // Pewarnaan Status Masuk
+                    let colorMasuk = 'bg-slate-100 text-slate-600'; // Default Abu-abu
+                    if (statusMasuk === 'Tepat Waktu' || statusMasuk === 'Hadir') colorMasuk = 'bg-emerald-100 text-emerald-600'; // Ijo
+                    else if (statusMasuk === 'Telat') colorMasuk = 'bg-amber-100 text-amber-600'; // Oren
+                    else if (['Sakit', 'Izin', 'Cuti'].includes(statusMasuk)) colorMasuk = 'bg-blue-100 text-blue-600'; // Biru
+                    else if (statusMasuk === 'Alpa') colorMasuk = 'bg-red-100 text-red-600'; // Merah
+                    document.getElementById('mdl-status-masuk').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${colorMasuk}`;
+
+
+                    // --- 2. TAMPILIN FOTO PULANG ---
+                    let rawPulang = data.foto_pulang || '';
+                    if (rawPulang && rawPulang !== '-' && (rawPulang.includes('.png') || rawPulang.includes('.jpg') || rawPulang.includes('.jpeg')) && !rawPulang.includes('ui-avatars')) {
+                        let namaFilePulang = rawPulang.split('/').pop();
+                        document.getElementById('mdl-foto-pulang').src = '/presensi_pegawai/' + namaFilePulang;
+                    } else {
+                        document.getElementById('mdl-foto-pulang').src = 'https://ui-avatars.com/api/?name=BP&background=fee2e2&color=ef4444&size=512&font-size=0.4&bold=true';
+                    }
+
+                    // Teks Waktu & Status Pulang
+                    document.getElementById('mdl-waktu-pulang').innerText = data.jam_pulang ? data.jam_pulang : 'Belum Absen Pulang';
+                    let statusPulang = data.status_pulang || 'Belum Absen Pulang';
+                    document.getElementById('mdl-status-pulang').innerText = statusPulang;
+
+                    // Pewarnaan Status Pulang
+                    let colorPulang = 'bg-slate-100 text-slate-600'; // Default Abu-abu (Belum Absen)
+                    if (statusPulang === 'Tepat Waktu') colorPulang = 'bg-emerald-100 text-emerald-600'; // Ijo
+                    else if (statusPulang === 'Pulang Cepat') colorPulang = 'bg-red-100 text-red-600'; // Merah
+                    document.getElementById('mdl-status-pulang').className = `text-[10px] font-bold px-2 py-0.5 rounded-full ${colorPulang}`;
+
+                    // --- 3. TAMPILIN META DATA & GPS ---
+                    document.getElementById('mdl-ip').innerText = data.ip_address || 'Tidak Terdeteksi';
+                    document.getElementById('mdl-device').innerText = data.user_agent || data.device_info || 'Tidak Terdeteksi';
+                    
+                    const lat = parseFloat(data.lat_absen || data.lat) || 0; 
+                    const lng = parseFloat(data.lng_absen || data.lng) || 0;
                     document.getElementById('mdl-koordinat').innerText = `${lat}, ${lng}`;
 
+                    // --- 4. BUKA MODAL & RENDER PETA ---
                     const modal = document.getElementById('detailModal');
                     const modalContent = document.getElementById('detailModalContent');
                     modal.classList.remove('hidden');
@@ -405,12 +440,14 @@
                             
                     }, 300);
 
+                } else {
+                    Swal.fire('Gagal!', 'Data presensi tidak ditemukan.', 'error');
                 }
             })
             .catch(err => {
                 Swal.close();
                 console.error(err);
-                Swal.fire('Error!', 'Gagal mengambil detail presensi.', 'error');
+                Swal.fire('Error!', 'Gagal mengambil detail presensi dari server.', 'error');
             });
     }
 

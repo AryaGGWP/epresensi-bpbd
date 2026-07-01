@@ -62,7 +62,7 @@
             @endforeach
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto relative pb-24">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto overflow-y-auto relative max-h-[75vh] mb-4">
             <table class="w-full text-sm text-left whitespace-nowrap">
                 <thead class="bg-gray-100 text-gray-600 uppercase text-xs border-b">
                     <tr>

@@ -68,8 +68,33 @@ Route::middleware(['auth:admin'])->group(function () {
     Route::get('/admin/faq', function () {return view('admin.faq');})->name('admin.faq');});
 
 // 4. Route Pegawai
-Route::middleware(['auth:pegawai'])->group(function () {
-    Route::get('/pegawai/dashboard', function () {
-        return "Halo Pegawai";
-    })->name('pegawai.dashboard');
+use App\Http\Controllers\PegawaiController;
+
+// ROUTE KHUSUS PEGAWAI
+Route::middleware(['auth:pegawai'])->prefix('pegawai')->name('pegawai.')->group(function () {
+    
+    // Halaman Beranda (Dashboard)
+    Route::get('/dashboard', [PegawaiController::class, 'dashboard'])->name('dashboard');
+    
+    // Halaman Profil
+    Route::get('/profile', [PegawaiController::class, 'profile'])->name('profile');
+    Route::put('/profile/update', [PegawaiController::class, 'updateProfile'])->name('profile.update');
+    // Halaman Jadwal Bulanan
+    Route::get('/jadwal', [PegawaiController::class, 'jadwal'])->name('jadwal');
+
+    // Halaman Absen (Kamera & Peta)
+    Route::get('/presensi', [PegawaiController::class, 'presensi'])->name('presensi');
+    
+    // Nanti buat proses simpan datanya (Siapin aja dulu)
+    Route::post('/presensi/store', [PegawaiController::class, 'storePresensi'])->name('presensi.store');
+    // Proses Simpan Data Presensi
+    Route::post('/presensi/store', [PegawaiController::class, 'storePresensi'])->name('presensi.store');
+
+    // Halaman Riwayat Presensi
+    Route::get('/riwayat', [PegawaiController::class, 'riwayat'])->name('riwayat');
+
+    // Halaman Bantuan & Pengumuman
+    Route::get('/faq', [PegawaiController::class, 'faq'])->name('pegawai.faq');
+    Route::get('/pengumuman', [PegawaiController::class, 'pengumuman'])->name('pegawai.pengumuman');
 });
+
