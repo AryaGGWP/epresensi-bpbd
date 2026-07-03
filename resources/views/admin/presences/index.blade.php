@@ -66,23 +66,27 @@
                     @forelse($schedules as $schedule)
                     @php
                         $isLibur = is_null($schedule->shift_id) || $schedule->status_kehadiran === 'Libur';
-                        
                         $presence = $schedule->presence;
                         $statusAbsen = 'Belum Absen';
 
                         if ($isLibur) {
-                            $statusAbsen = 'Libur'; // Auto Libur
+                            $statusAbsen = 'Libur';
                         } elseif ($presence) {
                             $statusAbsen = $presence->status_kehadiran;
                         } else {
+                            // Logika Sinkronisasi Admin & Pegawai
+                            $jamPulangShift = \Carbon\Carbon::parse($schedule->tanggal . ' ' . ($schedule->shift->jam_pulang ?? '17:00:00'));
+                            
                             if (\Carbon\Carbon::parse($schedule->tanggal)->isBefore(today())) {
                                 $statusAbsen = 'Alpa';
+                            } elseif (isset($isHariIni) && $isHariIni && isset($waktuSekarang) && $waktuSekarang->greaterThan($jamPulangShift)) {
+                                $statusAbsen = 'Alpa'; // Sesi berakhir
                             }
                         }
 
-                        // Cek apakah statusnya nggak butuh nampilin jam (Sakit/Izin/Alpa/Libur)
                         $hideJam = in_array($statusAbsen, ['Sakit', 'Izin', 'Cuti', 'Alpa', 'Libur']);
                     @endphp
+
                     <tr class="hover:bg-slate-50/80 transition-colors">
                         <td class="px-6 py-4">
                             <div class="font-bold text-slate-800">{{ $schedule->pegawai->nama }}</div>

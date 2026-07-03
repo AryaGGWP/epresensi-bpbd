@@ -11,34 +11,43 @@ class PresenceController extends Controller
     {
         $tanggal = $request->tanggal ?? date('Y-m-d');
         
-        // BALIKIN KE 'presence' (TANPA 's') BIAR MATCH SAMA MODEL LU!
         $schedules = \App\Models\Schedule::with(['pegawai', 'shift', 'presence'])
             ->whereDate('tanggal', $tanggal)
             ->get();
 
         $stats = ['hadir' => 0, 'telat' => 0, 'izin_sakit_alpa' => 0, 'belum_absen' => 0];
+        $waktuSekarang = \Carbon\Carbon::now();
+        $isHariIni = \Carbon\Carbon::parse($tanggal)->isToday();
 
         foreach ($schedules as $schedule) {
-            // CEK DULU: Apakah dia lagi Libur?
+            // CEK 1: Apakah dia lagi Libur?
             if (is_null($schedule->shift_id) || $schedule->status_kehadiran === 'Libur') {
-                continue; // Skip! Jangan diitung statistik Alpa/Hadir karena dia emang libur.
+                continue; // Skip hitungan statistik
             }
 
+            // CEK 2: Jika ADA data presensi di database
             if ($schedule->presence) {
                 $status = $schedule->presence->status_kehadiran;
                 if (in_array($status, ['Hadir', 'Tepat Waktu'])) $stats['hadir']++;
                 elseif ($status === 'Telat') $stats['telat']++;
                 elseif (in_array($status, ['Sakit', 'Izin', 'Cuti', 'Alpa'])) $stats['izin_sakit_alpa']++;
-            } else {
-                if (\Carbon\Carbon::parse($schedule->tanggal)->isBefore(today())) {
-                    $stats['izin_sakit_alpa']++; // Auto Alpa
+            } 
+            // CEK 3: Jika BELUM ADA data presensi
+            else {
+                // Logika Cerdas: Cek apakah jam pulang shift ini sudah lewat?
+                $jamPulangShift = \Carbon\Carbon::parse($tanggal . ' ' . ($schedule->shift->jam_pulang ?? '17:00:00'));
+
+                if (\Carbon\Carbon::parse($tanggal)->isBefore(today())) {
+                    $stats['izin_sakit_alpa']++; // Auto Alpa karena hari udah lewat
+                } elseif ($isHariIni && $waktuSekarang->greaterThan($jamPulangShift)) {
+                    $stats['izin_sakit_alpa']++; // Auto Alpa karena jam shift udah lewat (Sesi Berakhir)
                 } else {
-                    $stats['belum_absen']++;
+                    $stats['belum_absen']++; // Memang belum absen (masih di dalam jam shift)
                 }
             }
         }
 
-        return view('admin.presences.index', compact('tanggal', 'schedules', 'stats'));
+        return view('admin.presences.index', compact('tanggal', 'schedules', 'stats', 'waktuSekarang', 'isHariIni'));
     }
 
     public function updateStatus(Request $request)

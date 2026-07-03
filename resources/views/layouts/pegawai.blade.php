@@ -98,7 +98,7 @@
                 <span class="transition-all duration-500 whitespace-nowrap" :class="sidebarOpen ? 'opacity-100 ml-4 w-auto' : 'opacity-0 ml-0 w-0'">Jadwal Kerja</span>
             </a>
 
-            <a href="{{ route('pegawai.riwayat') }}" class="{{ request()->routeIs('riwayat') ? 'bg-gradient-to-r from-blue-50 to-transparent text-blue-600 border-l-4 border-blue-600' : 'text-slate-400 hover:bg-slate-50 hover:text-blue-600 border-l-4 border-transparent' }} flex items-center px-4 py-3.5 rounded-r-2xl transition-all font-bold group overflow-hidden" :title="!sidebarOpen ? 'Riwayat Presensi' : ''">
+            <a href="{{ route('pegawai.riwayat') }}" class="{{ request()->routeIs('pegawai.riwayat') ? 'bg-gradient-to-r from-blue-50 to-transparent text-blue-600 border-l-4 border-blue-600' : 'text-slate-400 hover:bg-slate-50 hover:text-blue-600 border-l-4 border-transparent' }} flex items-center px-4 py-3.5 rounded-r-2xl transition-all font-bold group overflow-hidden" :title="!sidebarOpen ? 'Riwayat Presensi' : ''">
                 <svg class="w-5 h-5 shrink-0 transition-transform group-hover:scale-110" fill="{{ request()->routeIs('riwayat') ? 'currentColor' : 'none' }}" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
                 <span class="transition-all duration-500 whitespace-nowrap" :class="sidebarOpen ? 'opacity-100 ml-4 w-auto' : 'opacity-0 ml-0 w-0'">Riwayat Presensi</span>
             </a>
@@ -115,7 +115,7 @@
         </nav>
 
         <div class="p-4 mb-4 border-t border-slate-50/50">
-            <a href="{{ url('/pegawai/faq') }}" class="flex items-center justify-center w-full text-slate-400 hover:text-blue-600 hover:bg-blue-50 font-bold py-3 mb-2 rounded-2xl transition-all overflow-hidden group" :title="!sidebarOpen ? 'Bantuan & FAQ' : ''">
+            <a href="{{ url('/pegawai/faq') }}" class="flex items-center justify-center w-full {{ request()->is('pegawai/faq') ? 'text-blue-600 bg-blue-50' : 'text-slate-400 hover:text-blue-600 hover:bg-blue-50' }} font-bold py-3 mb-2 rounded-2xl transition-all overflow-hidden group" :title="!sidebarOpen ? 'Bantuan & FAQ' : ''">
                 <svg class="w-5 h-5 shrink-0 group-hover:-translate-y-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 <span class="transition-all duration-500 whitespace-nowrap" :class="sidebarOpen ? 'opacity-100 ml-2 w-auto' : 'opacity-0 ml-0 w-0'">Bantuan & FAQ</span>
             </a>
@@ -236,7 +236,28 @@
             
         </div>
     </nav>
-
     @stack('scripts')
+    <!-- TAMPILAN ALERT ERROR & SUCCESS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            @if(session('error'))
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Akses Ditolak!',
+                    text: '{!! session('error') !!}',
+                    confirmButtonColor: '#ea580c'
+                });
+            @endif
+
+            @if(session('success'))
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: '{!! session('success') !!}',
+                    confirmButtonColor: '#10b981'
+                });
+            @endif
+        });
+    </script>
 </body>
 </html>

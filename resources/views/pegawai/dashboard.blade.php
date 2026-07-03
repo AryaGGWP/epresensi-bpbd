@@ -67,7 +67,8 @@
                 @php
                     // Logika Warna Badge Status Dinamis
                     $badgeColor = 'bg-slate-100 text-slate-600 border-slate-200'; // Belum Absen
-                    if($statusAbsen == 'Libur') $badgeColor = 'bg-red-50 text-red-500 border-red-200';
+                    if($statusAbsen == 'Alpha (Sesi Berakhir)') $badgeColor = 'bg-red-50 text-red-600 border-red-200'; // INI TAMBAHANNYA
+                    elseif($statusAbsen == 'Libur') $badgeColor = 'bg-red-50 text-red-500 border-red-200';
                     elseif($statusAbsen == 'Sudah Absen Masuk') $badgeColor = 'bg-blue-50 text-blue-600 border-blue-200';
                     elseif($statusAbsen == 'Belum Absen Pulang') $badgeColor = 'bg-fuchsia-50 text-fuchsia-600 border-fuchsia-200';
                     elseif($statusAbsen == 'Selesai Bertugas') $badgeColor = 'bg-emerald-50 text-emerald-600 border-emerald-200';

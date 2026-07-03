@@ -71,14 +71,23 @@ class PegawaiController extends Controller
                 }
             }
         } else {
-            // LOGIKA BARU: ABSEN MASUK DIKUNCI KALAU KEPAGIAN (Belum ada data di DB)
+            // LOGIKA BARU: CEK ALPHA & KUNCI KEPAGIAN (Belum ada data di DB)
             $jamMasuk = \Carbon\Carbon::parse($jadwalHariIni->shift->jam_masuk);
             $waktuMulaiAbsen = $jamMasuk->copy()->subMinutes(15);
+            $jamPulangShift = \Carbon\Carbon::parse($jadwalHariIni->shift->jam_pulang); // Tambahan batas akhir
 
-            if (now()->greaterThanOrEqualTo($waktuMulaiAbsen)) {
+            // 1. Cek apakah waktu sekarang sudah lewat jam pulang?
+            if (now()->greaterThan($jamPulangShift)) {
+                $statusAbsen = 'Alpha (Sesi Berakhir)';
+                $pesanSantai = 'Sesi absensi untuk shift ini sudah berakhir. Anda tercatat Alpha.';
+            } 
+            // 2. Cek apakah sudah masuk waktu absen?
+            elseif (now()->greaterThanOrEqualTo($waktuMulaiAbsen)) {
                 $statusAbsen = 'Belum Absen Masuk';
                 $pesanSantai = 'Sudah waktunya absen! Silakan lakukan presensi masuk sekarang.';
-            } else {
+            } 
+            // 3. Jika masih terlalu pagi
+            else {
                 $statusAbsen = 'Belum Waktunya Absen';
                 $pesanSantai = 'Belum waktunya absen masuk. Absensi dibuka pukul ' . $waktuMulaiAbsen->format('H:i') . ' WIB (15 menit sebelum shift).';
             }
@@ -100,10 +109,16 @@ class PegawaiController extends Controller
         if (!$jadwalHariIni || $jadwalHariIni->shift_id == 0 || $jadwalHariIni->shift_id == null) {
             return redirect()->route('pegawai.dashboard')->with('error', 'Akses ditolak! Anda sedang libur hari ini.');
         }
-
         $presensi = \App\Models\Presence::where('pegawai_id', $pegawai->id)
             ->where('schedule_id', $jadwalHariIni->id)
             ->first();
+
+        // 1.5 Validasi Keamanan Lapis Ekstra (Cegah absen masuk kalau jam pulang udah lewat)
+        $jamPulangShift = \Carbon\Carbon::parse($jadwalHariIni->shift->jam_pulang);
+        
+        if (!$presensi && now()->greaterThan($jamPulangShift)) {
+            return redirect()->route('pegawai.dashboard')->with('error', 'Sesi absensi masuk sudah ditutup! Anda tercatat Alpha.');
+        }
 
         // 2. Validasi Keamanan Lapis 2 (Kalau lagi sakit/izin nyoba masuk)
         if ($presensi) {
