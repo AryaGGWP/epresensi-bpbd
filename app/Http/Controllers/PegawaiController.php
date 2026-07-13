@@ -272,7 +272,18 @@ class PegawaiController extends Controller
         } else {
             // ---- EKSEKUSI ABSEN MASUK ----
             $jamMasukShift = \Carbon\Carbon::parse($jadwalHariIni->shift->jam_masuk);
-            $statusKehadiran = now()->greaterThan($jamMasukShift) ? 'Telat' : 'Tepat Waktu';
+            
+            // PAKE NAMA KOLOM YANG BENER DARI DB LU
+            $menitToleransi = (int) ($jadwalHariIni->shift->toleransi_telat_masuk ?? 0);
+            $batasToleransi = $jamMasukShift->copy()->addMinutes($menitToleransi);
+
+            // UBAH JADI STRING (H:i:s)
+            $jamAbsenSekarang = now()->format('H:i:s'); 
+            $jamBatasToleransi = $batasToleransi->format('H:i:s');
+
+            // ADU STRING
+            $statusKehadiran = ($jamAbsenSekarang > $jamBatasToleransi) ? 'Telat' : 'Tepat Waktu';
+            // ------------------------------------
 
             // TANGKAP RADAR IP & DEVICE
             $ipAddress = $request->ip();

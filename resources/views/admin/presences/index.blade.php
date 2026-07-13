@@ -121,9 +121,13 @@
                                 $waktuPulangPegawai = substr($presence->jam_pulang, 11, 8); 
                                 // Ambil jam pulang standar dari tabel shift lu
                                 $jadwalPulang = $schedule->shift->jam_pulang ?? '17:00:00'; 
+                                $tolPulang = (int) ($schedule->shift->toleransi_pulang_cepat ?? 0);
                                 
-                                // Logika ngecek: Kalau jam pulang pegawai lebih kecil dari jam di shift = Pulang Cepat
-                                $isPulangCepat = $waktuPulangPegawai < $jadwalPulang;
+                                // Kalkulasi batas aman pakai H:i:s
+                                $batasAman = \Carbon\Carbon::parse($jadwalPulang)->subMinutes($tolPulang)->format('H:i:s');
+
+                                // Logika fix
+                                $isPulangCepat = $waktuPulangPegawai < $batasAman;
                                 $pulangClass = $isPulangCepat ? 'text-red-500' : 'text-emerald-500';
                                 $pulangText = $isPulangCepat ? 'Pulang Cepat' : 'Tepat Waktu';
                             @endphp

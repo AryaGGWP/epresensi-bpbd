@@ -143,7 +143,13 @@ class PresenceController extends Controller
         
         $statusPulang = 'Belum Absen Pulang';
         if ($waktuPulangPegawai) {
-            $statusPulang = ($waktuPulangPegawai < $jadwalPulang) ? 'Pulang Cepat' : 'Tepat Waktu';
+            // Tarik toleransi pulang cepat dari DB
+            $menitToleransiPulang = (int) ($presence->schedule->shift->toleransi_pulang_cepat ?? 0);
+            
+            // Hitung batas aman pulang (misal 16:00 dikurangi 5 menit = 15:55)
+            $batasAmanPulang = \Carbon\Carbon::parse($jadwalPulang)->subMinutes($menitToleransiPulang)->format('H:i:s');
+            
+            $statusPulang = ($waktuPulangPegawai < $batasAmanPulang) ? 'Pulang Cepat' : 'Tepat Waktu';
         }
 
         return response()->json([

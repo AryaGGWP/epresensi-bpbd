@@ -97,12 +97,19 @@
     const btnRetake = document.getElementById('btn-retake');
     const btnAbsen = document.getElementById('btn-absen');
     
+    let isCameraReady = false; // FLAG KAMERA
+
     if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
             .then(function(stream) {
                 video.srcObject = stream;
+                video.onloadedmetadata = function(e) {
+                    video.play();
+                    isCameraReady = true; // Set TRUE kalau nyala
+                };
             })
             .catch(function(err) {
+                isCameraReady = false;
                 Swal.fire('Kamera Error', 'Akses kamera ditolak. Mohon izinkan akses kamera di browser Anda.', 'error');
             });
     }
@@ -218,6 +225,28 @@
     }
     // 5. Tombol Absen Jepret & Kirim
     btnAbsen.addEventListener('click', function() {
+
+        if (!isCameraReady || !video.srcObject) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Kamera Belum Aktif!',
+                text: 'Sistem tidak mendeteksi kamera. Pastikan kamera menyala sebelum melakukan absen!',
+                confirmButtonColor: '#ea580c'
+            });
+            return; 
+        }
+        
+        // Cek juga apakah OS ngasih status 'muted' karena tombol hardware digeser
+        const videoTrack = video.srcObject.getVideoTracks()[0];
+        if (videoTrack && (videoTrack.muted || videoTrack.readyState === 'ended')) {
+            Swal.fire({
+                icon: 'error',
+                title: 'Kamera Diblokir Sistem!',
+                text: 'Tombol penutup (shutter) hardware Anda sedang aktif. Buka dulu cuy!',
+                confirmButtonColor: '#ea580c'
+            });
+            return;
+        }
         
         // 1. Matikan tombol biar gak double klik
         btnAbsen.disabled = true;
@@ -226,8 +255,55 @@
         // 2. Jepret Muka dari Video ke Canvas
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
-        canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
         
+        // Antisipasi kalau canvas nge-bug dimensinya 0
+        if (canvas.width === 0 || canvas.height === 0) {
+            Swal.fire('Error', 'Kamera gagal merender gambar. Muat ulang halaman.', 'error');
+            resetCamera();
+            return;
+        }
+
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // --- DETEKSI GAMBAR PALSU / PLACEHOLDER (VARIANCE CHECK) ---
+        const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        let totalBrightness = 0;
+        let brightnessArray = [];
+        
+        // Sampling piksel (loncat tiap 40 biar enteng)
+        for (let i = 0; i < imageData.length; i += 40) { 
+            let r = imageData[i], g = imageData[i+1], b = imageData[i+2];
+            let brightness = (r + g + b) / 3; 
+            totalBrightness += brightness;
+            brightnessArray.push(brightness);
+        }
+
+        let numSamples = brightnessArray.length;
+        let avgBrightness = totalBrightness / numSamples;
+
+        // Hitung Keragaman Gambar (Variance)
+        let sumSquaredDiff = 0;
+        for (let j = 0; j < numSamples; j++) {
+            sumSquaredDiff += Math.pow(brightnessArray[j] - avgBrightness, 2);
+        }
+        let variance = sumSquaredDiff / numSamples;
+
+        // Foto muka asli manusia itu variancenya di atas 500. 
+        // Gambar abu-abu/logo coret bawaan laptop variancenya di bawah 200.
+        // Gelap gulita brightnessnya di bawah 20.
+        if (avgBrightness < 20 || variance < 300) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Wajah Tidak Terdeteksi!',
+                text: 'Gambar terlalu gelap atau Anda sedang menutup kamera (shutter). Tolong perlihatkan wajah Anda!',
+                confirmButtonColor: '#ea580c'
+            });
+            resetCamera(); 
+            return; // STOP! Tolak absennya.
+        }
+        // -----------------------------------------------------------
+
         // 3. Konversi Canvas jadi format gambar teks (Base64)
         const imageBase64 = canvas.toDataURL('image/png');
 
@@ -259,7 +335,6 @@
                     confirmButtonColor: '#ea580c',
                     allowOutsideClick: false
                 }).then(() => {
-                    // Tendang balik ke Dashboard setelah klik OK
                     window.location.href = '{{ route("pegawai.dashboard") }}';
                 });
             } else {
