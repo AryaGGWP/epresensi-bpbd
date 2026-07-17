@@ -12,7 +12,8 @@ class ScheduleController extends Controller
 {
     public function index(Request $request)
     {
-        $pegawais = Pegawai::all(); 
+        // GANTI JADI PAGINATE BIAR GAK MENTOK KE BAWAH
+        $pegawais = Pegawai::paginate(10)->withQueryString(); 
         $shifts = Shift::all();
 
         $selectedMonth = $request->input('month', Carbon::now()->month);

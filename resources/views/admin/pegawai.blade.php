@@ -55,6 +55,25 @@
                         <td class="p-4 px-6 text-slate-500">{{ $pegawai->no_hp }}</td>
                         <td class="p-4 px-6 flex items-center justify-center gap-3">
                             
+                            <!-- TOMBOL WA API (TAMBAHAN BARU) -->
+                           @php
+                                // Hapus angka 0 di depan, lalu tempel kode negara 62
+                                $nomor_wa = '62' . ltrim($pegawai->no_hp, '0');
+                                
+                                // Bikin teks pesan rapi pakai \n buat ENTER dan * buat BOLD
+                                $pesan_wa = "Halo *" . $pegawai->nama . "*,\n\n"
+                                          . "Password akun e-Presensi BPBD kamu baru saja direset oleh Administrator.\n\n"
+                                          . "Berikut password barunya: *[password baru]*.\n\n"
+                                          . "Silakan login dengan password baru!\n"
+                                          . "Terima kasih.";
+                            @endphp
+                           <a href="https://api.whatsapp.com/send?phone={{ $nomor_wa }}&text={{ urlencode($pesan_wa) }}" target="_blank" class="text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs" title="Kirim Notif WA">
+                                <!-- Icon WhatsApp SVG -->
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 0C5.385 0 0 5.387 0 12.032c0 2.128.552 4.2 1.602 6.034L.25 24l6.09-1.597A11.967 11.967 0 0012.031 24c6.645 0 12.028-5.387 12.028-12.032S18.677 0 12.031 0zm-1.8 17.5c-3.1 0-5.7-2.6-5.7-5.7s2.6-5.7 5.7-5.7 5.7 2.6 5.7 5.7-2.6 5.7-5.7 5.7zm2.9-7.1c-.2-.1-1.1-.5-1.3-.6-.2-.1-.3-.1-.4.1-.1.2-.5.6-.6.7-.1.1-.2.2-.4.1-.2-.1-.8-.3-1.5-.9-.5-.4-.9-.9-1-1.1-.1-.2 0-.3.1-.4.1-.1.2-.2.3-.3.1-.1.1-.2.2-.3s.1-.2.1-.4c-.1-.2-.4-1.1-.5-1.5-.1-.4-.3-.3-.4-.3h-.3c-.1 0-.3 0-.5.2-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5 1.6.7 2.2.8 3 .7.8-.1 1.1-.5 1.3-.9.1-.5.1-.9.1-1z"/></svg>
+                                WA
+                            </a>
+                            <!-- END TOMBOL WA -->
+
                             <a href="{{ route('admin.pegawai.edit', $pegawai->id) }}" class="text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 Edit

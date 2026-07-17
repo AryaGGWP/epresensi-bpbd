@@ -60,11 +60,17 @@
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between mt-2">
+                <div class="flex items-center justify-between mb-6 mt-2">
+                    <!-- Kiri: Checkbox Ingat Saya -->
                     <label class="flex items-center gap-2 cursor-pointer group">
                         <input type="checkbox" name="remember" class="w-4 h-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 transition-all cursor-pointer">
                         <span class="text-sm font-medium text-slate-500 group-hover:text-slate-800 transition-colors">Ingat Saya</span>
                     </label>
+
+                    <!-- Kanan: Link Lupa Password (Teks dipendekin biar UI rapi) -->
+                    <a href="https://api.whatsapp.com/send?phone=6285936710657&text=Halo%20Admin%2C%20saya%20pegawai%20BPBD%20lupa%20password%20akun%20e-Presensi.%20Mohon%20bantuannya%20untuk%20mereset%20password%20saya.%0A%0ABerikut%20data%20diri%20saya%3A%0ANama%20%3A%20%5BIsi%20Nama%20Anda%5D%0ANIK%20%3A%20%5BIsi%20NIK%20Anda%5D%0A%0ATerima%20kasih." target="_blank" class="text-sm font-bold text-blue-600 hover:text-blue-700 hover:underline transition-all">
+                        Lupa Password?
+                    </a>
                 </div>
 
                 <button type="submit" 

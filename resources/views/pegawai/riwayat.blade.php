@@ -3,7 +3,7 @@
 @section('title', 'Riwayat Absensi - e-Presensi BPBD')
 
 @section('content')
-<div class="py-4 md:py-6 space-y-6 max-w-4xl mx-auto mb-20 md:mb-0">
+<div class="py-4 md:py-6 space-y-6 max-w-7xl w-full mx-auto mb-20 md:mb-0">
 
     <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4 sticky top-0 z-30">
         <div>
@@ -109,7 +109,13 @@
                 <p class="text-sm text-slate-400 mt-1 max-w-sm">Belum ada catatan presensi untuk bulan yang dipilih.</p>
             </div>
         @endif
-    </div>
+    </div> <!-- Ini penutup div class="space-y-4" -->
 
-</div>
+    <!-- PAGINATION TAMBAHAN BIAR RAPI PER 7 HARI -->
+    @if(isset($riwayat) && $riwayat->hasPages())
+    <div class="mt-6 px-6 py-4 bg-white rounded-[1.5rem] shadow-sm border border-slate-100">
+        {{ $riwayat->links('pagination::tailwind') }}
+    </div>
+    @endif
+</div> <!-- Ini penutup div max-w-7xl paling luar -->
 @endsection

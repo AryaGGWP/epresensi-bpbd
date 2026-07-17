@@ -98,6 +98,15 @@
         </div>
     </div>
 
+    <!-- PAGINATION TAMBAHAN BIAR JARI PEGAWAI GAK KERITING -->
+    @if($pegawais->hasPages())
+    <div class="mt-4 px-6 py-4 bg-white rounded-xl shadow-sm border border-slate-100">
+        {{ $pegawais->links('pagination::tailwind') }}
+    </div>
+    @endif
+
+</div>
+
 </div>
 
 @push('styles')

@@ -110,7 +110,13 @@ class AdminController extends Controller
         $pegawai->nik = $request->nik;
         $pegawai->no_hp = $request->no_hp;
 
+        // --- LOGIKA CEK PASSWORD BARU VS LAMA (TAMBAHAN BARU) ---
         if ($request->filled('password')) {
+            // Cek apakah password yang diketik SAMA dengan password di database
+            if (Hash::check($request->password, $pegawai->password)) {
+                return back()->withErrors(['password' => 'Password baru tidak boleh sama dengan password sebelumnya!'])->withInput();
+            }
+            // Kalau beda, baru di-hash dan disimpan
             $pegawai->password = Hash::make($request->password);
         }
 

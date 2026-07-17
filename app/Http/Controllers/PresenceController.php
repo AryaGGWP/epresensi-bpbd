@@ -10,8 +10,26 @@ class PresenceController extends Controller
     public function index(Request $request)
     {
         $tanggal = $request->tanggal ?? date('Y-m-d');
+        $search = $request->search; // 1. Tangkap inputan pencarian dari blade
         
-        $schedules = \App\Models\Schedule::with(['pegawai', 'shift', 'presence'])
+        // --- 1. QUERY TABEL (PAGINASI 10 DATA + FITUR SEARCH) ---
+        $query = \App\Models\Schedule::with(['pegawai', 'shift', 'presence'])
+            ->whereDate('tanggal', $tanggal);
+
+        // 2. Kalau admin ngetik di kotak search, filter datanya
+        if ($search) {
+            $query->whereHas('pegawai', function($q) use ($search) {
+                $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('nik', 'like', "%{$search}%");
+            });
+        }
+
+        // 3. Eksekusi query tabel pakai paginasi
+        $schedules = $query->paginate(10)->withQueryString();
+
+
+        // --- 2. QUERY STATISTIK (AMBIL SEMUA TANPA PAGINASI & TANPA SEARCH) ---
+        $allSchedulesForStats = \App\Models\Schedule::with(['shift', 'presence'])
             ->whereDate('tanggal', $tanggal)
             ->get();
 
@@ -19,7 +37,8 @@ class PresenceController extends Controller
         $waktuSekarang = \Carbon\Carbon::now();
         $isHariIni = \Carbon\Carbon::parse($tanggal)->isToday();
 
-        foreach ($schedules as $schedule) {
+        // Loop pakai data $allSchedulesForStats biar ngitungnya akurat 100% se-instansi
+        foreach ($allSchedulesForStats as $schedule) {
             // CEK 1: Apakah dia lagi Libur?
             if (is_null($schedule->shift_id) || $schedule->status_kehadiran === 'Libur') {
                 continue; // Skip hitungan statistik

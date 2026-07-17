@@ -165,7 +165,7 @@
                 </button>
                 <div class="hidden lg:block">
                     <p class="text-sm font-bold text-slate-800">{{ \Carbon\Carbon::now('Asia/Jakarta')->locale('id')->translatedFormat('l, d F Y') }}</p>
-                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Sistem Logistik Presensi</p>
+                    <p class="text-[10px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Sistem Presensi Logistik</p>
                 </div>
             </div>
             

@@ -198,7 +198,7 @@ class PegawaiController extends Controller
         $tahun = $request->tahun ?? date('Y');
 
         // Tarik semua pegawai buat baris matrix
-        $pegawais = \App\Models\Pegawai::orderBy('nama', 'asc')->get();
+        $pegawais = \App\Models\Pegawai::orderBy('nama', 'asc')->paginate(10)->withQueryString();
         
         // Tarik jadwal sebulan penuh untuk SEMUA pegawai
         $schedules = \App\Models\Schedule::whereMonth('tanggal', $bulan)
@@ -333,7 +333,7 @@ class PegawaiController extends Controller
             ->whereMonth('waktu_absen', $bulan)
             ->whereYear('waktu_absen', $tahun)
             ->orderBy('waktu_absen', 'desc')
-            ->get();
+            ->paginate(7)->withQueryString();
 
         return view('pegawai.riwayat', compact('pegawai', 'riwayat', 'bulan', 'tahun'));
     }

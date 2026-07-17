@@ -122,6 +122,14 @@
                 </tbody>
             </table>
         </div>
+
+        <!-- PAGINATION TAMBAHAN (BIAR RAPI PER HALAMAN) -->
+        @if($pegawais->hasPages())
+        <div class="mt-4 px-6 py-4 bg-white rounded-xl shadow-sm border border-gray-200">
+            {{ $pegawais->links('pagination::tailwind') }}
+        </div>
+        @endif
+
     </form>
 
     <form id="form-reset" action="{{ route('admin.schedules.reset') }}" method="POST" class="hidden">

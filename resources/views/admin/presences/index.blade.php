@@ -14,11 +14,30 @@
                 </p>
             </div>
             
-            <form method="GET" action="{{ route('admin.presences.index') }}" class="flex items-center gap-3">
-                <input type="date" name="tanggal" value="{{ $tanggal }}" class="px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-medium text-slate-700 shadow-sm cursor-pointer">
-                <button type="submit" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/20">
+            <form method="GET" action="{{ route('admin.presences.index') }}" class="flex flex-col sm:flex-row items-center gap-3">
+                
+                <!-- INPUT SEARCH BARU -->
+                <div class="relative w-full sm:w-64">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                        <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                    </div>
+                    <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari Nama / NIK..." class="pl-10 pr-4 py-2.5 w-full bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-medium text-slate-700 shadow-sm transition-all">
+                </div>
+
+                <!-- DATE INPUT LU -->
+                <input type="date" name="tanggal" value="{{ $tanggal }}" class="w-full sm:w-auto px-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 outline-none font-medium text-slate-700 shadow-sm cursor-pointer">
+                
+                <!-- TOMBOL FILTER -->
+                <button type="submit" class="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold transition-all shadow-lg shadow-blue-600/20">
                     Filter
                 </button>
+
+                <!-- TOMBOL CLEAR (Nongol kalau lagi nyari) -->
+                @if(request('search'))
+                    <a href="{{ route('admin.presences.index', ['tanggal' => $tanggal]) }}" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-xl font-semibold transition-all">
+                        Clear
+                    </a>
+                @endif
             </form>
         </div>
 
@@ -183,6 +202,14 @@
                 </tbody>
                 </table>
             </div>
+
+            <!-- PAGINATION TAMBAHAN BIAR RAPI -->
+            @if($schedules->hasPages())
+            <div class="px-6 py-4 border-t border-slate-100 bg-white">
+                {{ $schedules->links('pagination::tailwind') }}
+            </div>
+            @endif
+
         </div>
     </div>
 </div>
