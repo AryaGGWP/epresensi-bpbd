@@ -25,7 +25,7 @@ class PresenceController extends Controller
         }
 
         // 3. Eksekusi query tabel pakai paginasi
-        $schedules = $query->paginate(10)->withQueryString();
+        $schedules = $query->paginate(8)->withQueryString()->onEachSide(1); // <-- FIX PAGINASI ERROR "Undefined offset: 1"
 
 
         // --- 2. QUERY STATISTIK (AMBIL SEMUA TANPA PAGINASI & TANPA SEARCH) ---

@@ -124,7 +124,9 @@
                             $rekapStats = ['hadir' => 0, 'telat' => 0, 'izin_sakit' => 0, 'alpa' => 0];
                         @endphp
                         <tr>
-                            <td class="border border-slate-300 py-2 px-2 text-left font-bold text-xs truncate max-w-[120px]">{{ $pegawai->nama }}</td>
+                            <td class="border border-slate-300 py-2 px-2 text-left font-bold text-[10px] whitespace-normal break-words leading-tight" style="max-width: 140px; word-wrap: break-word;">
+                                {{ $pegawai->nama }}
+                            </td>
                             
                             @for($hari = 1; $hari <= $jumlahHari; $hari++)
                                 @php

@@ -52,7 +52,7 @@ class AdminController extends Controller
         }
 
         // Ambil data, paginasi per 10 orang, dan SIMPAN KATA KUNCI SEARCH-NYA (withQueryString)
-        $pegawais = $query->latest()->paginate(10)->withQueryString();
+        $pegawais = $query->latest()->paginate(10)->withQueryString()->onEachSide(1);
 
         return view('admin.pegawai', compact('pegawais'));
     }

@@ -1,7 +1,7 @@
 @extends('admin.dashboard')
 
 @section('content')
-    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4">
         <div>
             <h2 class="text-2xl font-bold text-slate-800">Data Pegawai</h2>
             <p class="text-slate-500 mt-1">Kelola data seluruh pegawai BPBD DIY.</p>
@@ -13,9 +13,11 @@
         </a>
     </div>
 
-    <div class="bg-white rounded-3xl border border-transparent shadow-md overflow-hidden hover:shadow-lg transition-shadow duration-300 flex flex-col">
+    <!-- JURUS PAMUNGKAS: Pake tinggi presisi (calc) dan flex-col -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-lg overflow-hidden flex flex-col" style="height: calc(100vh - 160px);">
         
-        <div class="p-5 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
+        <!-- BAGIAN ATAS: Search Bar (Tetap alias flex-none) -->
+        <div class="p-4 sm:p-5 border-b border-slate-100 bg-slate-50/80 flex-none flex justify-between items-center">
             <form action="{{ url('/admin/pegawai') }}" method="GET" class="w-full md:w-1/3 relative">
                 <svg class="w-5 h-5 absolute left-3.5 top-2.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau NIK pegawai..." class="w-full pl-11 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors text-sm font-medium text-slate-700 bg-white shadow-sm">
@@ -30,9 +32,10 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto overflow-y-auto max-h-[55vh]">
-            <table class="w-full text-left text-sm whitespace-nowrap relative">
-                <thead class="bg-slate-50 text-slate-500 border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+        <!-- BAGIAN TENGAH: Tabel yang Ngisi Sisa Ruang (flex-1) dan Bisa Di-Scroll -->
+        <div class="flex-1 overflow-auto bg-white">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead class="bg-slate-50 text-slate-500 sticky top-0 z-20 shadow-sm border-b border-slate-200">
                     <tr>
                         <th class="p-4 px-6 font-bold uppercase tracking-wider text-xs">Nama Lengkap</th>
                         <th class="p-4 px-6 font-bold uppercase tracking-wider text-xs">NIK</th>
@@ -55,25 +58,21 @@
                         <td class="p-4 px-6 text-slate-500">{{ $pegawai->no_hp }}</td>
                         <td class="p-4 px-6 flex items-center justify-center gap-3">
                             
-                            <!-- TOMBOL WA API (TAMBAHAN BARU) -->
+                            <!-- TOMBOL WA API -->
                            @php
-                                // Hapus angka 0 di depan, lalu tempel kode negara 62
                                 $nomor_wa = '62' . ltrim($pegawai->no_hp, '0');
-                                
-                                // Bikin teks pesan rapi pakai \n buat ENTER dan * buat BOLD
                                 $pesan_wa = "Halo *" . $pegawai->nama . "*,\n\n"
-                                          . "Password akun e-Presensi BPBD kamu baru saja direset oleh Administrator.\n\n"
-                                          . "Berikut password barunya: *[password baru]*.\n\n"
-                                          . "Silakan login dengan password baru!\n"
-                                          . "Terima kasih.";
+                                        . "Berikut adalah informasi kredensial untuk akses akun e-Presensi BPBD Anda:\n\n"
+                                        . "👤 Username (NIK) : *" . $pegawai->nik . "*\n"
+                                        . "🔑 Password : *[password baru/saat ini]*\n\n"
+                                        . "Silakan gunakan data di atas untuk login ke dalam sistem.\n"
+                                        . "Terima kasih dan selamat bertugas!";
                             @endphp
                            <a href="https://api.whatsapp.com/send?phone={{ $nomor_wa }}&text={{ urlencode($pesan_wa) }}" target="_blank" class="text-emerald-600 hover:text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs" title="Kirim Notif WA">
-                                <!-- Icon WhatsApp SVG -->
                                 <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 0C5.385 0 0 5.387 0 12.032c0 2.128.552 4.2 1.602 6.034L.25 24l6.09-1.597A11.967 11.967 0 0012.031 24c6.645 0 12.028-5.387 12.028-12.032S18.677 0 12.031 0zm-1.8 17.5c-3.1 0-5.7-2.6-5.7-5.7s2.6-5.7 5.7-5.7 5.7 2.6 5.7 5.7-2.6 5.7-5.7 5.7zm2.9-7.1c-.2-.1-1.1-.5-1.3-.6-.2-.1-.3-.1-.4.1-.1.2-.5.6-.6.7-.1.1-.2.2-.4.1-.2-.1-.8-.3-1.5-.9-.5-.4-.9-.9-1-1.1-.1-.2 0-.3.1-.4.1-.1.2-.2.3-.3.1-.1.1-.2.2-.3s.1-.2.1-.4c-.1-.2-.4-1.1-.5-1.5-.1-.4-.3-.3-.4-.3h-.3c-.1 0-.3 0-.5.2-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.5 3.9 3.5 1.6.7 2.2.8 3 .7.8-.1 1.1-.5 1.3-.9.1-.5.1-.9.1-1z"/></svg>
                                 WA
                             </a>
-                            <!-- END TOMBOL WA -->
-
+                            
                             <a href="{{ route('admin.pegawai.edit', $pegawai->id) }}" class="text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg font-bold transition-colors flex items-center gap-1.5 text-xs">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
                                 Edit
@@ -107,8 +106,9 @@
             </table>
         </div>
 
+        <!-- BAGIAN BAWAH: Pagination (Tetap di bawah alias flex-none) -->
         @if($pegawais->hasPages())
-        <div class="px-6 py-4 border-t border-slate-100 bg-white">
+        <div class="px-6 py-3 border-t border-slate-100 bg-white flex-none">
             {{ $pegawais->links('pagination::tailwind') }}
         </div>
         @endif

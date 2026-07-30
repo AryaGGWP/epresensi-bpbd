@@ -1,7 +1,7 @@
 @extends('admin.dashboard')
 
 @section('content')
-<div class="p-6 bg-gray-50 min-h-screen relative">
+<div class="w-full pb-6 relative">
     
     <div class="max-w-7xl mx-auto">
         

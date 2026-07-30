@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
 
-<div class="p-6 bg-gray-50 min-h-screen">
+<div class="w-full pb-6">
     <div class="mb-6">
         <h1 class="text-2xl font-bold text-gray-800">Zona Presensi</h1>
         <p class="text-sm text-gray-500 mt-1">Atur titik pusat dan radius area absen untuk pegawai BPBD DIY.</p>
@@ -70,7 +70,7 @@
             @if($locations->count() == 0)
                 <p class="text-sm text-gray-500 text-center py-4">Belum ada zona presensi yang ditambahkan.</p>
             @else
-                <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                <div class="space-y-4 max-h-[600px] overflow-y-auto pr-2 pb-4">
                     @foreach($locations as $loc)
                         <div class="p-4 border border-gray-200 rounded-lg hover:border-blue-300 transition">
                             <div class="flex justify-between items-start mb-2">

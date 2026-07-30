@@ -53,10 +53,8 @@
             } elseif (!empty($absenRecord->jam_pulang)) { 
                 $pesanKunci = 'Anda sudah melakukan absen pulang hari ini.';
             } elseif (!empty($absenRecord->waktu_absen) && empty($absenRecord->jam_pulang)) {
-                
                 // SUDAH ABSEN MASUK -> BUKA TERUS BIAR BISA PULANG CEPAT
                 $isBisaAbsen = true; 
-                
             } else {
                 $jMasuk = \Carbon\Carbon::parse($absenJadwal->shift->jam_masuk);
                 if (now()->greaterThanOrEqualTo($jMasuk->copy()->subMinutes(15))) {
@@ -148,13 +146,21 @@
                 </div>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ url('/pegawai/pengumuman') }}" class="relative p-2 text-slate-400 hover:text-orange-500 transition-colors bg-slate-50 hover:bg-orange-50 rounded-full">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
+                <a href="{{ url('/pegawai/pengumuman') }}" class="relative p-2.5 text-slate-400 hover:text-orange-500 transition-colors bg-slate-50 hover:bg-orange-50 rounded-full shadow-sm" title="Pengumuman">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"></path></svg>
                 </a>
                 
-                <a href="{{ url('/pegawai/faq') }}" class="relative p-2 text-slate-400 hover:text-blue-600 transition-colors bg-slate-50 hover:bg-blue-50 rounded-full">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <a href="{{ url('/pegawai/faq') }}" class="relative p-2.5 text-slate-400 hover:text-blue-600 transition-colors bg-slate-50 hover:bg-blue-50 rounded-full shadow-sm" title="Bantuan">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </a>
+                
+                <!-- TOMBOL LOGOUT MOBILE (MERAH MENYALA) -->
+                <form action="{{ route('logout') }}" method="POST" class="m-0 p-0" id="form-logout-mobile">
+                    @csrf
+                    <button type="button" onclick="confirmLogoutMobile()" class="relative p-2.5 text-white bg-red-500 hover:bg-red-600 transition-colors rounded-full flex items-center justify-center shadow-md shadow-red-500/30" title="Keluar">
+                        <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                    </button>
+                </form>
             </div>
         </header>
 
@@ -194,6 +200,7 @@
         
     </div>
 
+    <!-- NAVBAR BAWAH MOBILE -->
     <nav class="md:hidden fixed bottom-0 w-full bg-white border-t border-slate-200 z-50 px-2 py-2 shadow-[0_-10px_40px_rgba(0,0,0,0.05)] rounded-t-3xl">
         <div class="flex justify-between items-center relative max-w-md mx-auto px-4">
             
@@ -211,9 +218,10 @@
                 <span class="text-[9px] font-bold {{ request()->routeIs('pegawai.jadwal') ? 'text-blue-600' : 'text-slate-400 group-hover:text-blue-500' }}">Jadwal</span>
             </a>
 
-            <a href="{{ $isBisaAbsen ? route('pegawai.dashboard') : '#' }}"
+            <!-- TOMBOL ABSEN FIX (Anti Macet & Rute Bener) -->
+            <a href="{{ $isBisaAbsen ? route('pegawai.presensi') : '#' }}"
                @if(!$isBisaAbsen) onclick="event.preventDefault(); Swal.fire({icon: 'info', title: 'Terkunci!', text: '{{ $pesanKunci }}', confirmButtonColor: '#ea580c', confirmButtonText: 'Mengerti'});" @endif 
-               class="relative -top-6 flex flex-col items-center group">
+               class="relative -top-6 flex flex-col items-center group z-[999] pointer-events-auto cursor-pointer">
                 <div class="w-16 h-16 bg-gradient-to-br from-orange-400 to-orange-600 rounded-full flex items-center justify-center text-white shadow-xl shadow-orange-500/40 border-4 border-white group-hover:scale-105 group-hover:rotate-12 transition-all duration-300">
                     <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"></path></svg>
                 </div>
@@ -236,9 +244,36 @@
             
         </div>
     </nav>
+
     @stack('scripts')
-    <!-- TAMPILAN ALERT ERROR & SUCCESS -->
+    
+    <!-- SCRIPT ALERT DAN LOGOUT MOBILE (Wajib ada di paling bawah) -->
     <script>
+        // Fungsi JS untuk tombol logout merah di HP
+        function confirmLogoutMobile() {
+            Swal.fire({
+                title: 'Keluar Sistem?',
+                text: "Anda harus login kembali untuk melakukan absensi.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'Ya, Keluar!',
+                cancelButtonText: 'Batal',
+                reverseButtons: true,
+                customClass: {
+                    popup: 'rounded-[2rem] shadow-2xl',
+                    confirmButton: 'rounded-xl px-6 py-2.5 font-bold',
+                    cancelButton: 'rounded-xl px-6 py-2.5 font-bold'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('form-logout-mobile').submit();
+                }
+            });
+        }
+
+        // Alert bawaan dari controller
         document.addEventListener('DOMContentLoaded', function() {
             @if(session('error'))
                 Swal.fire({

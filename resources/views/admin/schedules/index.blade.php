@@ -1,7 +1,7 @@
 @extends('admin.dashboard')
 
 @section('content')
-<div class="p-6 bg-gray-50 min-h-screen">
+<div class="w-full pb-8">
     
     <form action="{{ route('admin.schedules.store') }}" method="POST" id="form-jadwal">
         @csrf
@@ -62,7 +62,7 @@
             @endforeach
         </div>
 
-        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto overflow-y-auto relative max-h-[75vh] mb-4">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto overflow-y-auto relative max-h-[75vh]">
             <table class="w-full text-sm text-left whitespace-nowrap">
                 <thead class="bg-gray-100 text-gray-600 uppercase text-xs border-b">
                     <tr>
@@ -125,7 +125,7 @@
 
         <!-- PAGINATION TAMBAHAN (BIAR RAPI PER HALAMAN) -->
         @if($pegawais->hasPages())
-        <div class="mt-4 px-6 py-4 bg-white rounded-xl shadow-sm border border-gray-200">
+        <div class="mt-2 px-6 py-1 bg-white rounded-xl shadow-sm border border-gray-200">
             {{ $pegawais->links('pagination::tailwind') }}
         </div>
         @endif
