@@ -7,8 +7,8 @@
 
     <div class="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Matrix Jadwal Presensi</h2>
-            <p class="text-sm text-slate-500 mt-1">Lihat transparansi jadwal seluruh tim bulan ini.</p>
+            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Matrix Jadwal Piket</h2>
+            <p class="text-sm text-slate-500 mt-1">Lihat pembagian jadwal piket bulan ini.</p>
         </div>
         
         <form action="{{ route('pegawai.jadwal') }}" method="GET" class="flex items-center gap-3">
@@ -30,15 +30,27 @@
         </form>
     </div>
 
-    <div class="flex flex-wrap items-center gap-3">
-        <div class="flex items-center gap-2 bg-red-600 text-white px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
-            0 = LIBUR
+    <!-- AREA LEGEND & LIVE SEARCH -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <!-- Legend Shift -->
+        <div class="flex flex-wrap items-center gap-3">
+            <div class="flex items-center gap-2 bg-red-600 text-white px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
+                0 = LIBUR
+            </div>
+            <div class="flex items-center gap-2 bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
+                1 = SHIFT 1 = 07:30 - 16:00
+            </div>
+            <div class="flex items-center gap-2 bg-amber-100 text-amber-700 border border-amber-200 px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
+                2 = SHIFT 2 = 14:00 - 22:30
+            </div>
         </div>
-        <div class="flex items-center gap-2 bg-emerald-100 text-emerald-700 border border-emerald-200 px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
-            1 = SHIFT 1 = 07:30 - 16:00
-        </div>
-        <div class="flex items-center gap-2 bg-amber-100 text-amber-700 border border-amber-200 px-4 py-1.5 rounded-lg text-xs font-black shadow-sm">
-            2 = SHIFT 2 = 14:00 - 22:30
+
+        <!-- Input Live Search -->
+        <div class="relative w-full md:w-72 shrink-0">
+            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <input type="text" id="searchInput" onkeyup="searchPegawai()" placeholder="Cari nama rekan tim..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 shadow-sm text-sm transition-all font-bold text-slate-700 placeholder-slate-400">
         </div>
     </div>
 
@@ -107,8 +119,6 @@
 
 </div>
 
-</div>
-
 @push('styles')
 <style>
     .custom-scrollbar::-webkit-scrollbar { height: 8px; }
@@ -116,5 +126,31 @@
     .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
     .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 </style>
+@endpush
+
+@push('scripts')
+<script>
+    // FUNGSI LIVE SEARCH PEGAWAI
+    function searchPegawai() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toLowerCase();
+        const tbody = document.querySelector("table tbody");
+        const rows = tbody.getElementsByTagName("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+            // Targetkan kolom pertama (index 0) yang berisi Nama Pegawai
+            const nameColumn = rows[i].getElementsByTagName("td")[0];
+            if (nameColumn) {
+                const nameText = nameColumn.textContent || nameColumn.innerText;
+                // Sembunyikan baris jika nama tidak cocok dengan input pencarian
+                if (nameText.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+    }
+</script>
 @endpush
 @endsection

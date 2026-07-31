@@ -67,7 +67,7 @@
                 <!-- Jadwal Presensi -->
                 <a href="{{ route('admin.schedules.index') }}" class="{{ request()->routeIs('admin.schedules*') ? 'bg-orange-500 text-white shadow-lg shadow-orange-500/30' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }} flex items-center px-3 py-3 rounded-xl transition-colors font-medium relative group overflow-hidden" :title="!sidebarOpen ? 'Jadwal Presensi' : ''">
                     <svg class="w-6 h-6 flex-shrink-0 transition-transform duration-300 group-hover:scale-110" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                    <span class="whitespace-nowrap transition-all duration-300" :class="sidebarOpen ? 'opacity-100 ml-3 w-auto' : 'opacity-0 ml-0 w-0'">Jadwal Presensi</span>
+                    <span class="whitespace-nowrap transition-all duration-300" :class="sidebarOpen ? 'opacity-100 ml-3 w-auto' : 'opacity-0 ml-0 w-0'">Jadwal Piket</span>
                 </a>
 
                 <!-- Monitor Presensi -->

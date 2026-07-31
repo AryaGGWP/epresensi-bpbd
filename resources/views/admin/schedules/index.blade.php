@@ -10,9 +10,9 @@
         
         <div class="mb-6 flex justify-between items-end">
             <div>
-                <h1 class="text-2xl font-bold text-gray-800">Matrix Jadwal Presensi</h1>
+                <h1 class="text-2xl font-bold text-gray-800">Matrix Jadwal Piket</h1>
                 <p class="text-sm text-gray-500 mt-1 flex items-center gap-1.5">
-                    Kelola plotting shift bulan:
+                    Kelola plotting piket pegawai bulan:
                     
                     <select id="select-month" class="p-1 border border-gray-300 rounded focus:ring-blue-400 font-bold text-gray-800" onchange="changeMonth()">
                         @foreach($months as $m => $mName)
@@ -47,19 +47,30 @@
             </div>
         </div>
 
-        <div class="mb-4 flex flex-wrap gap-3">
-            <div class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded shadow text-xs font-bold border border-red-700">
-                <span>0 = LIBUR</span>
-            </div>
-            @foreach($shifts as $index => $shift)
-                @php
-                    // Logika warna label (Hijau untuk shift index 0, Kuning untuk shift index 1 dst)
-                    $bgClass = $index == 0 ? 'bg-[#c6efce] text-[#006100] border-[#006100]' : 'bg-[#ffeb9c] text-[#9c6500] border-[#9c6500]';
-                @endphp
-                <div class="flex items-center gap-2 {{ $bgClass }} px-4 py-2 rounded shadow text-xs font-bold border">
-                    <span>{{ $shift->id }} = {{ strtoupper($shift->nama_shift) }} = {{ substr($shift->jam_masuk, 0, 5) }} - {{ substr($shift->jam_pulang, 0, 5) }}</span>
+        <!-- AREA LEGEND & LIVE SEARCH PEGAWAI -->
+        <div class="mb-4 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <!-- Legend Shift -->
+            <div class="flex flex-wrap gap-3">
+                <div class="flex items-center gap-2 bg-red-600 text-white px-4 py-2 rounded shadow text-xs font-bold border border-red-700">
+                    <span>0 = LIBUR</span>
                 </div>
-            @endforeach
+                @foreach($shifts as $index => $shift)
+                    @php
+                        $bgClass = $index == 0 ? 'bg-[#c6efce] text-[#006100] border-[#006100]' : 'bg-[#ffeb9c] text-[#9c6500] border-[#9c6500]';
+                    @endphp
+                    <div class="flex items-center gap-2 {{ $bgClass }} px-4 py-2 rounded shadow text-xs font-bold border">
+                        <span>{{ $shift->id }} = {{ strtoupper($shift->nama_shift) }} = {{ substr($shift->jam_masuk, 0, 5) }} - {{ substr($shift->jam_pulang, 0, 5) }}</span>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Input Live Search -->
+            <div class="relative w-full md:w-72 shrink-0">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <svg class="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                </div>
+                <input type="text" id="searchInput" onkeyup="searchPegawai()" placeholder="Cari nama pegawai..." class="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 shadow-sm text-sm transition-all font-medium text-gray-700 placeholder-gray-400">
+            </div>
         </div>
 
         <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-x-auto overflow-y-auto relative max-h-[75vh]">
@@ -123,7 +134,6 @@
             </table>
         </div>
 
-        <!-- PAGINATION TAMBAHAN (BIAR RAPI PER HALAMAN) -->
         @if($pegawais->hasPages())
         <div class="mt-2 px-6 py-1 bg-white rounded-xl shadow-sm border border-gray-200">
             {{ $pegawais->links('pagination::tailwind') }}
@@ -184,6 +194,28 @@
 
     document.addEventListener('DOMContentLoaded', initializeMatrix);
 
+    // FUNGSI LIVE SEARCH PEGAWAI
+    function searchPegawai() {
+        const input = document.getElementById("searchInput");
+        const filter = input.value.toLowerCase();
+        const tbody = document.querySelector("table tbody");
+        const rows = tbody.getElementsByTagName("tr");
+
+        for (let i = 0; i < rows.length; i++) {
+            // Targetkan kolom pertama (index 0) yang berisi Nama Pegawai
+            const nameColumn = rows[i].getElementsByTagName("td")[0];
+            if (nameColumn) {
+                const nameText = nameColumn.textContent || nameColumn.innerText;
+                // Sembunyikan baris jika nama tidak cocok dengan input pencarian
+                if (nameText.toLowerCase().indexOf(filter) > -1) {
+                    rows[i].style.display = "";
+                } else {
+                    rows[i].style.display = "none";
+                }
+            }
+        }
+    }
+
     // KONFIRMASI SIMPAN
     document.getElementById('form-jadwal').addEventListener('submit', function(event) {
         event.preventDefault(); 
@@ -207,7 +239,7 @@
         });
     });
 
-    // FUNGSI BARU: KONFIRMASI RESET
+    // KONFIRMASI RESET
     function confirmReset() {
         const monthName = document.getElementById('select-month').options[document.getElementById('select-month').selectedIndex].text;
         const yearName = document.getElementById('select-year').options[document.getElementById('select-year').selectedIndex].text;

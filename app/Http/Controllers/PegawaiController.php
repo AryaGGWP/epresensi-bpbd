@@ -198,7 +198,7 @@ class PegawaiController extends Controller
         $tahun = $request->tahun ?? date('Y');
 
         // Tarik semua pegawai buat baris matrix
-        $pegawais = \App\Models\Pegawai::orderBy('nama', 'asc')->paginate(8)->withQueryString()->onEachSide(1);
+        $pegawais = \App\Models\Pegawai::orderBy('nama', 'asc')->paginate(20)->withQueryString()->onEachSide(1);
         
         // Tarik jadwal sebulan penuh untuk SEMUA pegawai
         $schedules = \App\Models\Schedule::whereMonth('tanggal', $bulan)

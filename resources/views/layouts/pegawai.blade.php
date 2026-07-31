@@ -125,9 +125,10 @@
                 <span class="transition-all duration-500 whitespace-nowrap" :class="sidebarOpen ? 'opacity-100 ml-2 w-auto' : 'opacity-0 ml-0 w-0'">Absen Sekarang</span>
             </a>
 
-            <form action="{{ route('logout') }}" method="POST" class="mt-2">
+            <!-- TOMBOL LOGOUT DESKTOP/SIDEBAR (DIPERBAIKI) -->
+            <form action="{{ route('logout') }}" method="POST" class="mt-2" id="form-logout-desktop">
                 @csrf
-                <button type="submit" class="flex items-center justify-center w-full text-slate-400 hover:text-red-500 hover:bg-red-50 font-bold py-3 rounded-2xl transition-all overflow-hidden group" :title="!sidebarOpen ? 'Logout' : ''">
+                <button type="button" onclick="confirmLogout('form-logout-desktop')" class="flex items-center justify-center w-full text-slate-400 hover:text-red-500 hover:bg-red-50 font-bold py-3 rounded-2xl transition-all overflow-hidden group" :title="!sidebarOpen ? 'Logout' : ''">
                     <svg class="w-5 h-5 shrink-0 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     <span class="transition-all duration-500 whitespace-nowrap" :class="sidebarOpen ? 'opacity-100 ml-2 w-auto' : 'opacity-0 ml-0 w-0'">Logout</span>
                 </button>
@@ -157,7 +158,7 @@
                 <!-- TOMBOL LOGOUT MOBILE (MERAH MENYALA) -->
                 <form action="{{ route('logout') }}" method="POST" class="m-0 p-0" id="form-logout-mobile">
                     @csrf
-                    <button type="button" onclick="confirmLogoutMobile()" class="relative p-2.5 text-white bg-red-500 hover:bg-red-600 transition-colors rounded-full flex items-center justify-center shadow-md shadow-red-500/30" title="Keluar">
+                    <button type="button" onclick="confirmLogout('form-logout-mobile')" class="relative p-2.5 text-white bg-red-500 hover:bg-red-600 transition-colors rounded-full flex items-center justify-center shadow-md shadow-red-500/30" title="Keluar">
                         <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
                     </button>
                 </form>
@@ -247,10 +248,10 @@
 
     @stack('scripts')
     
-    <!-- SCRIPT ALERT DAN LOGOUT MOBILE (Wajib ada di paling bawah) -->
+    <!-- SCRIPT ALERT DAN LOGOUT UNIVERSAL (Wajib ada di paling bawah) -->
     <script>
-        // Fungsi JS untuk tombol logout merah di HP
-        function confirmLogoutMobile() {
+        // Fungsi JS UNIVERSAL untuk tombol logout di HP maupun Desktop
+        function confirmLogout(formId) {
             Swal.fire({
                 title: 'Keluar Sistem?',
                 text: "Anda harus login kembali untuk melakukan absensi.",
@@ -268,7 +269,7 @@
                 }
             }).then((result) => {
                 if (result.isConfirmed) {
-                    document.getElementById('form-logout-mobile').submit();
+                    document.getElementById(formId).submit();
                 }
             });
         }
